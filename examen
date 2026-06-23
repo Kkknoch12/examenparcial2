@@ -1,0 +1,157 @@
+var listaNombres = mutableListOf<String>()
+var matrizPuntajes = mutableListOf<MutableList<Int>>()
+var cantidadTotalParticipantes: Int = 0
+var acumuladoGeneralPuntos = 0
+var nombreLider = ""
+var mayorPuntajeIndividual = 0
+
+fun main() {
+    while (true) {
+        mostrarMenu()
+        var eleccionMenu = readln().toInt()
+        when (eleccionMenu) {
+            1 -> registrarParticipantes()
+            2 -> registrarPuntos()
+            3 -> consultarParticipante()
+        }
+
+    }
+}
+
+
+fun mostrarMenu() {
+    println(
+        """
+        ================================
+            SISTEMA TORNEO PROOO
+        ================================
+       
+        1. Registrar participantes
+        2. Registrar puntos
+        3. Consultar participante
+        4. Mostrar estadísticas del torneo
+        5. Salir
+       
+        Elige una opcion para continuar:
+    """.trimIndent()
+    )
+}
+
+fun registrarParticipantes() {
+    while (true) {
+        println("Ingrese el nombre del participante a registrar: ")
+        var nombreIngresado = readln().lowercase().trim()
+
+        if (nombreIngresado.isBlank()) {
+            println("El nombre no puede estar vacio")
+            continue
+        }
+        if (listaNombres.contains(nombreIngresado)) {
+            println("El participante ya esta registrado")
+            continue
+        }
+
+        listaNombres.add(nombreIngresado)
+        matrizPuntajes.add(mutableListOf())
+        cantidadTotalParticipantes++
+        seguirRegistrando()
+    }
+
+}
+
+fun registrarPuntos() {
+    while (true) {
+        println("Ingrese el nombre del participante a asignar puntos: ")
+        var nombreIngresado = readln().lowercase().trim()
+
+        if (nombreIngresado.isBlank()) {
+            println("El nombre no puede estar vacio")
+            continue
+        }
+        if (!listaNombres.contains(nombreIngresado)) {
+            println("El participante no ha sido registrado. Registralo para asignarle puntos.")
+            continue
+        }
+
+        var posicionParticipante = listaNombres.indexOf(nombreIngresado)
+        var sumaParcialPuntos = matrizPuntajes[posicionParticipante].sum()
+
+        println("Ingrese los puntos a asignar a $nombreIngresado: ")
+        var puntajeRecibido = readln().toInt()
+
+        if (puntajeRecibido <= 0) println("Puntos invalidos, debe ser > 0.")
+        matrizPuntajes[posicionParticipante].add(puntajeRecibido)
+        println("Puntos registrados correctamente al participante $nombreIngresado")
+
+        if (puntajeRecibido > mayorPuntajeIndividual){
+            mayorPuntajeIndividual = puntajeRecibido
+            nombreLider = nombreIngresado
+        }
+
+        acumuladoGeneralPuntos++
+        seguirRegistrando()
+    }
+}
+
+fun consultarParticipante() {
+    while (true) {
+        println("Ingrese el nombre del participante a consultar: ")
+        var nombreIngresado = readln().lowercase().trim()
+        if (nombreIngresado.isBlank()) {
+            println("El nombre no puede estar vacio.")
+            continue
+        } else {
+            val totalPuntosUsuario = matrizPuntajes[listaNombres.indexOf(nombreIngresado)].sum()
+            val rangoParticipante = when {
+                totalPuntosUsuario >= 1000 -> "Leyenda"
+                totalPuntosUsuario in 500..999 -> "Experto"
+                totalPuntosUsuario in 200..499 -> "Competidor"
+                else -> "Novato"
+            }
+            println(
+                """
+                -------------------------
+                RESUMEN DEL PARTICIPANTE
+                -------------------------  
+                Nombre: $nombreIngresado
+                Total puntos acumulados: $totalPuntosUsuario
+                Categoria: $rangoParticipante
+            """.trimIndent()
+            )
+        }
+
+        seguirRegistrando()
+    }
+}
+
+fun estadisticasGenerales(){
+    println("""
+        Estadisticas generales
+       
+        Total participantes: $cantidadTotalParticipantes
+        Total puntos acumulados: $acumuladoGeneralPuntos
+        Promedio de puntos: ${println(acumuladoGeneralPuntos/cantidadTotalParticipantes)}
+       
+        Participante mayor cantidad puntos: $nombreLider
+        Puntos: $mayorPuntajeIndividual
+    """.trimIndent())
+}
+
+fun seguirRegistrando() {
+    while (true) {
+        println(
+            """
+                Deseas seguir con otro participante?:
+                1. Si
+                2. No
+            """.trimIndent()
+        )
+        var respuestaContinuar = readln().toInt()
+        if (respuestaContinuar != 2) {
+            break
+        } else {
+            return
+        }
+
+    }
+}
